@@ -1,0 +1,19 @@
+name: Entretien
+# GitHub met en pause les tâches planifiées d'un dépôt inactif depuis 60 jours :
+# ce petit commit mensuel garde les alertes actives.
+on:
+  schedule:
+    - cron: '0 4 1 * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  garder-actif:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git config user.name "robot-entretien"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --allow-empty -m "Entretien mensuel (garde les alertes actives)"
+          git push

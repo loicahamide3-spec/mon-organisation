@@ -1,0 +1,5 @@
+{
+  "name": "mon-organisation-robot",
+  "private": true,
+  "dependencies": { "web-push": "3.6.7" }
+}

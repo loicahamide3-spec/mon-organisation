@@ -1,0 +1,30 @@
+name: Alertes
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+    inputs:
+      test:
+        description: 'Envoyer une notification de test'
+        type: boolean
+        default: false
+concurrency: alertes
+jobs:
+  envoyer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+        working-directory: robot
+      - run: node robot/alertes.cjs
+        env:
+          APP_KEY: ${{ secrets.APP_KEY }}
+          SUPA_URL: ${{ secrets.SUPA_URL }}
+          SUPA_ANON: ${{ secrets.SUPA_ANON }}
+          VAPID_PUBLIC: ${{ secrets.VAPID_PUBLIC }}
+          VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
+          TEST: ${{ inputs.test }}
