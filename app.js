@@ -617,7 +617,7 @@ function installHelp() {
   if (/SamsungBrowser/i.test(UA)) return "Samsung Internet : menu ≡ en bas, puis « Ajouter page à » et « Écran d'accueil ».";
   return "Chrome : touche les trois points ⋮ en haut à droite, puis « Installer l'application » ou « Ajouter à l'écran d'accueil ».";
 }
-$('install').addEventListener('click', async () => { if (deferred) { deferred.prompt(); await deferred.userChoice.catch(() => {}); deferred = null; $('install').hidden = true; } else { clearTimeout(toast.t); toast(installHelp()); toast.t = setTimeout(() => $('toast').classList.remove('on'), 15000); } });
+$('install').addEventListener('click', async () => { if (deferred) { deferred.prompt(); await deferred.userChoice.catch(() => {}); deferred = null; $('install').hidden = true; } else { toast(installHelp()); clearTimeout(toast.t); toast.t = setTimeout(() => $('toast').classList.remove('on'), 15000); } });
 addEventListener('appinstalled', () => { $('install').hidden = true; });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(async reg => { mySub = await reg.pushManager?.getSubscription().catch(() => null) || null; if (page === 'parametres' || page === 'notifications') render(); }).catch(() => {});
 $('plant').innerHTML = PLANT;
