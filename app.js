@@ -609,8 +609,15 @@ async function meteo() {
 /* ================= installation & démarrage ================= */
 let deferred = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; $('install').hidden = false; });
-if (/iphone|ipad/i.test(navigator.userAgent) && !navigator.standalone) $('install').hidden = false;
-$('install').addEventListener('click', async () => { if (deferred) { deferred.prompt(); await deferred.userChoice.catch(() => {}); deferred = null; $('install').hidden = true; } else toast("Sur iPhone : touche Partager, puis « Sur l'écran d'accueil »."); });
+const UA = navigator.userAgent, isIOS = /iphone|ipad|ipod/i.test(UA), isStandalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+if (!isStandalone && (isIOS || /android/i.test(UA))) $('install').hidden = false;
+function installHelp() {
+  if (isIOS && /CriOS/i.test(UA)) return "Chrome sur iPhone : touche l'icône Partager (carré avec une flèche) à droite de la barre d'adresse, fais défiler la liste vers le bas, puis « Ajouter à l'écran d'accueil ». Si tu ne la vois pas, fais-le depuis Safari.";
+  if (isIOS) return "Safari : touche Partager (carré avec une flèche, en bas), fais défiler vers le bas, puis « Sur l'écran d'accueil ».";
+  if (/SamsungBrowser/i.test(UA)) return "Samsung Internet : menu ≡ en bas, puis « Ajouter page à » et « Écran d'accueil ».";
+  return "Chrome : touche les trois points ⋮ en haut à droite, puis « Installer l'application » ou « Ajouter à l'écran d'accueil ».";
+}
+$('install').addEventListener('click', async () => { if (deferred) { deferred.prompt(); await deferred.userChoice.catch(() => {}); deferred = null; $('install').hidden = true; } else { clearTimeout(toast.t); toast(installHelp()); toast.t = setTimeout(() => $('toast').classList.remove('on'), 15000); } });
 addEventListener('appinstalled', () => { $('install').hidden = true; });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(async reg => { mySub = await reg.pushManager?.getSubscription().catch(() => null) || null; if (page === 'parametres' || page === 'notifications') render(); }).catch(() => {});
 $('plant').innerHTML = PLANT;
