@@ -40,7 +40,9 @@
       if (!t.due && (t.updated || t.created > 1e6) && age > 14) add({ key: `oubli:${t.id}:${week(td)}`, lvl: 'info', icon: 'info', title: 'Tâche oubliée ?', text: t.title, when: `Rien depuis ${Math.floor(age)} j`, go: 'taches', id: t.id, push: nowMin >= 9 * 60 && nowMin < 20 * 60 });
     }
     for (const e of (D.agenda || [])) {
-      if (e.date !== td) continue;
+      if (!e.done && e.date < td && ddiff(td, e.date) <= 3) add({ key: `clore:${e.id}`, lvl: 'info', icon: 'calendar', title: 'Rendez-vous à clôturer', text: e.title, when: `Le ${e.date.slice(8, 10)}/${e.date.slice(5, 7)} à ${e.start}`, go: 'agenda', push: false });
+      if (e.date !== td || e.done) continue;
+      if (mins(e.end) < nowMin && nowMin - mins(e.end) <= 180) add({ key: `clore:${e.id}`, lvl: 'info', icon: 'calendar', title: 'Rendez-vous à clôturer', text: e.title, when: `Terminé à ${e.end} ?`, go: 'agenda', push: false });
       const s = mins(e.start);
       if (s - nowMin <= 45 && s - nowMin >= -5) add({ key: `ev:${e.id}:${e.date}:${e.start}`, lvl: 'info', icon: 'calendar', title: s > nowMin ? `Rendez-vous dans ${s - nowMin} min` : 'Rendez-vous maintenant', text: `${e.start} · ${e.title}`, when: e.start, go: 'agenda', push: true });
     }
